@@ -1,0 +1,656 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Vitor Faustino -->
+<!-- AGPL-3.0 License - https://github.com/vitorgfaustino/boltlink -->
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <script id="theme-bootstrap" src="/admin-theme.js"></script>
+  <title>BoltLink | Gerenciador de Links</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true">
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+  </div>
+
+  <main>
+    <section class="hero">
+      <header class="hero-header">
+        <div class="logo">
+          <!-- BoltLink name, logo and favicon are part of the original public project identity created by Vitor Faustino. Preserve this attribution when redistributing these bundled assets. -->
+          <span class="logo-mark" role="img" aria-label="BoltLink"></span>
+        </div>
+        <div class="theme-selector" role="group" aria-label="Tema do painel">
+          <button type="button" data-theme-choice="light" aria-label="Tema claro" aria-pressed="false"><span aria-hidden="true">☀</span> Light</button>
+          <button type="button" data-theme-choice="dark" aria-label="Tema escuro" aria-pressed="true"><span aria-hidden="true">☾</span> Dark</button>
+        </div>
+      </header>
+      <h1 class="text-glow">
+        Gerenciador de Links<span class="terminal-cursor">_</span>
+      </h1>
+      <p>
+        Crie e organize seus links, atualize os destinos e acompanhe a contagem de cliques em um único painel.
+      </p>
+    </section>
+
+    <section class="layout">
+      <article class="panel link-form-panel" id="link-form-panel">
+        <div class="panel-header">
+          <div class="panel-heading-copy">
+            <h2 id="form-title">Criar link</h2>
+            <h2 class="create-mobile-heading"><button type="button" class="create-link-toggle" id="create-link-toggle" aria-expanded="false" aria-controls="link-form"><span id="create-link-label">Criar link</span><span class="create-chevron" aria-hidden="true"></span></button></h2>
+          </div>
+        </div>
+        <form id="link-form">
+          <div class="field-block">
+            <label for="slug">
+              <span class="field-label">
+                <strong>Slug</strong>
+                <span class="help-tip">
+                  <button type="button" class="help-tip-btn" aria-label="Ajuda sobre slug">i</button>
+                  <span class="help-tip-text">É a parte final do link curto. Deixe em branco para gerar automaticamente ou informe um valor próprio.</span>
+                </span>
+              </span>
+            </label>
+            <div class="slug-row">
+              <input id="slug" name="slug" type="text" maxlength="64" placeholder="campanha-q2" />
+              <button type="button" class="secondary compact" id="generate-slug-button">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M17.65 6.35A8 8 0 1 0 19 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M19 4v8h-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Gerar slug
+              </button>
+            </div>
+          </div>
+
+          <label>
+            <span class="field-label">
+              URL de destino
+              <span class="help-tip">
+                <button type="button" class="help-tip-btn" aria-label="Ajuda sobre URL de destino">i</button>
+                <span class="help-tip-text">É a página que o visitante acessa ao abrir o link. Os campos do gerador de UTMs definem os parâmetros UTM desta URL; campos vazios removem o parâmetro correspondente.</span>
+              </span>
+            </span>
+            <input id="target-url" name="target-url" type="url" required placeholder="https://exemplo.com/landing" />
+          </label>
+
+          <label>
+            Tipo de redirecionamento
+            <select id="redirect-type">
+              <option value="302">302 (temporário)</option>
+              <option value="301">301 (permanente)</option>
+            </select>
+          </label>
+
+          <div id="link-preview" class="empty" style="padding:14px;text-align:left;display:none;"></div>
+
+          <details>
+            <summary>Gerador de UTMs</summary>
+            <div class="form-section">
+              <label for="utm-source">
+                <span class="field-label">
+                  Fonte (utm_source)
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre utm_source">i</button>
+                    <span class="help-tip-text">Identifica a origem do tráfego, como Google, Instagram ou newsletter.</span>
+                  </span>
+                </span>
+                <input id="utm-source" type="text" placeholder="google, facebook, newsletter" />
+              </label>
+              <label for="utm-medium">
+                <span class="field-label">
+                  Meio (utm_medium)
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre utm_medium">i</button>
+                    <span class="help-tip-text">Identifica o tipo de canal, como cpc, email, social ou organic.</span>
+                  </span>
+                </span>
+                <input id="utm-medium" type="text" placeholder="cpc, email, social, organic" />
+              </label>
+              <label for="utm-campaign">
+                <span class="field-label">
+                  Campanha (utm_campaign)
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre utm_campaign">i</button>
+                    <span class="help-tip-text">Identifica a campanha, como black_friday ou lancamento_q3.</span>
+                  </span>
+                </span>
+                <input id="utm-campaign" type="text" placeholder="black_friday, q1_promo" />
+              </label>
+              <label for="utm-content">
+                Conteúdo (opcional)
+                <input id="utm-content" type="text" placeholder="identificador do criativo ou anúncio" />
+              </label>
+              <label for="utm-term">
+                Termo (opcional)
+                <input id="utm-term" type="text" placeholder="palavra-chave em campanhas pagas" />
+              </label>
+              <div class="preview-box" id="utm-preview">Prévia da URL com UTMs: —</div>
+            </div>
+          </details>
+
+          <details>
+            <summary>Opções avançadas</summary>
+            <div class="form-section">
+                <label>
+                Tags (separadas por vírgula)
+                <input id="tags" type="text" placeholder="promo,2026,q1" />
+              </label>
+
+              <label>
+                <span class="field-label">
+                  Grupo
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre grupo do link">i</button>
+                    <span class="help-tip-text">Vincula o link ao grupo escolhido. A lista mostra o caminho do grupo na hierarquia.</span>
+                  </span>
+                </span>
+                <select id="group-id">
+                  <option value="">Sem grupo</option>
+                </select>
+              </label>
+
+              <label>
+                <span class="field-label">
+                  Ativa em (opcional)
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre ativação de link">i</button>
+                    <span class="help-tip-text">Agenda quando o link começa a redirecionar. Deixe em branco para ativá-lo imediatamente.</span>
+                  </span>
+                </span>
+                <input id="go-live-at" type="datetime-local" />
+              </label>
+
+              <label>
+                <span class="field-label">
+                  Expira em (opcional)
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre expiração de link">i</button>
+                    <span class="help-tip-text">Define quando o link expira e passa a usar a opção escolhida em "Após expirar". Deixe em branco para não definir um prazo.</span>
+                  </span>
+                </span>
+                <input id="expires-at" type="datetime-local" />
+              </label>
+
+              <fieldset class="expired-redirect" id="expired-redirect-section" hidden>
+                <legend>Após expirar</legend>
+                <label class="radio-row">
+                  <input id="expired-redirect-mode-response" name="expired-redirect-mode" type="radio" value="410" checked />
+                  Parar de redirecionar (HTTP 410)
+                </label>
+                <label class="radio-row">
+                  <input id="expired-redirect-mode-url" name="expired-redirect-mode" type="radio" value="redirect" />
+                  Redirecionar para URL
+                </label>
+                <p class="field-help">Escolha o que acontece depois que o link expira. Sem um destino alternativo, ele deixa de redirecionar (HTTP 410).</p>
+                <label id="expired-redirect-url-field" hidden>
+                  <span class="field-label">
+                    Destino após expiração
+                    <span class="help-tip">
+                      <button type="button" class="help-tip-btn" aria-label="Ajuda sobre destino após expiração">i</button>
+                      <span class="help-tip-text">É a página usada depois que o link expira. Informe uma URL HTTP ou HTTPS válida e preencha "Expira em".</span>
+                    </span>
+                  </span>
+                  <input id="expired-redirect-url" type="url" placeholder="https://exemplo.com/expirado" />
+                </label>
+              </fieldset>
+              <p class="field-help" id="expired-redirect-unavailable" hidden>O destino após expiração não está disponível nesta instalação. Aplique a migração 0006_expired_redirect.sql para ativá-lo.</p>
+
+              <label>
+                <span class="field-label">
+                  Senha do link (opcional)
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre senha do link">i</button>
+                    <span class="help-tip-text">Quando uma senha é definida, o visitante precisa informá-la antes de acessar o destino.</span>
+                  </span>
+                </span>
+                <input id="password" type="password" placeholder="Deixe em branco para link público" minlength="12" autocomplete="new-password" />
+                <small class="field-help">Use pelo menos 12 caracteres. Links protegidos existentes continuam válidos.</small>
+              </label>
+
+              <small id="domain-warning" style="display:none;color:var(--domain-warning);">O domínio de destino é diferente do domínio do link curto. Confira as regras da plataforma de anúncios sobre divergência de destino.</small>
+            </div>
+          </details>
+
+          <p class="field-help" id="ab-testing-unavailable" hidden>O Teste A/B não está disponível nesta instalação. Aplique a migração 0004_ab_testing.sql para ativá-lo.</p>
+          <details id="ab-testing-section">
+            <summary>Teste A/B</summary>
+            <div class="form-section">
+              <label class="checkbox-row">
+                <input id="ab-enabled" type="checkbox" />
+                Ativar Teste A/B
+              </label>
+              <p class="field-help">A variante A usa o destino principal, e a variante B usa a URL alternativa. Escolha como dividir o tráfego entre elas. O teste usa redirecionamento 302, com sorteio a cada acesso elegível, sem cookies nem identificadores persistentes do visitante.</p>
+
+              <label>
+                <span class="field-label">
+                  Variante B (URL alternativa)
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Variante B">i</button>
+                    <span class="help-tip-text">É a página usada quando o teste seleciona a variante B. Informe uma URL HTTP ou HTTPS válida.</span>
+                  </span>
+                </span>
+                <input id="ab-target-url" type="url" placeholder="https://exemplo.com/landing-b" />
+              </label>
+
+              <label>
+                Distribuição do tráfego
+                <select id="ab-weight-b">
+                  <option value="10">A 90% / B 10%</option>
+                  <option value="25">A 75% / B 25%</option>
+                  <option value="50" selected>A 50% / B 50%</option>
+                  <option value="75">A 25% / B 75%</option>
+                  <option value="90">A 10% / B 90%</option>
+                </select>
+              </label>
+            </div>
+          </details>
+
+          <p class="field-help" id="smart-routing-unavailable" hidden>O Smart Routing não está disponível nesta instalação. Aplique a migração 0005_smart_routing.sql para ativá-lo.</p>
+          <details id="smart-routing-section" hidden>
+            <summary>Smart Routing</summary>
+            <div class="form-section">
+              <label class="checkbox-row">
+                <input id="smart-routing-enabled" type="checkbox" />
+                Ativar Smart Routing
+              </label>
+              <p class="field-help">As regras são verificadas de cima para baixo. A primeira que corresponder aos critérios de país e dispositivo definidos na regra determina o destino. Se nenhuma corresponder, o link usa o destino principal. Nenhum dado do visitante é armazenado.</p>
+
+              <p class="field-help" id="smart-routing-conflict" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+              <p class="field-help corrupt-text" id="smart-routing-invalid" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+              <button type="button" class="secondary compact" id="clear-smart-invalid-button" hidden>Limpar configuração inválida</button>
+              <div id="smart-routing-rules" class="smart-rules"></div>
+
+              <div class="smart-routing-footer">
+                <button type="button" class="secondary compact" id="add-smart-rule-button">Adicionar regra</button>
+                <span class="field-help" id="smart-routing-count">0 / 20</span>
+              </div>
+
+              <p class="field-help" id="smart-routing-fallback">Se nenhuma regra corresponder: destino principal do link</p>
+              <p class="field-help error-text" id="smart-routing-error" role="alert" aria-live="assertive" aria-atomic="true" hidden></p>
+            </div>
+          </details>
+
+          <div class="actions">
+            <button type="submit" id="submit-button" class="primary">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M17 21v-8H7v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M7 3v5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Salvar link</span>
+            </button>
+            <button type="button" class="secondary" id="cancel-button" hidden>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="m6 6 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Cancelar</span>
+            </button>
+          </div>
+          <div class="status" id="form-status" role="status" aria-live="polite" aria-atomic="true"></div>
+        </form>
+      </article>
+
+      <article class="panel links-panel">
+        <div class="panel-header">
+          <div class="links-heading">
+            <h2>Links ativos</h2>
+            <div class="counter-pill" aria-live="polite"><strong id="links-count">0</strong> ativos</div>
+          </div>
+          <div class="export-actions">
+            <div class="panel-action-row" role="group" aria-label="Ferramentas administrativas">
+              <button type="button" class="secondary compact" id="group-drawer-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="group-drawer">Gerenciar grupos</button>
+              <button type="button" class="secondary compact" id="trash-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="trash-drawer">Lixeira</button>
+              <button type="button" class="secondary compact" id="import-drawer-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="import-drawer">Importar / Exportar</button>
+            </div>
+          </div>
+          <form id="search-form" class="search-form">
+            <div class="search-main-row">
+              <div class="search-input-shell">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M21 21 16.65 16.65M10.5 18A7.5 7.5 0 1 1 18 10.5 7.5 7.5 0 0 1 10.5 18Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <input id="search-term" name="search-term" type="search" placeholder="Buscar slug, URL de destino ou tags" aria-label="Buscar links por slug, URL de destino ou tags" />
+                <button type="button" id="clear-search-button" class="clear-search-btn" aria-label="Limpar busca" title="Limpar busca" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="m6 6 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <button type="submit" class="primary search-primary-btn" aria-label="Buscar" title="Buscar">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M21 21 16.65 16.65M10.5 18A7.5 7.5 0 1 1 18 10.5 7.5 7.5 0 0 1 10.5 18Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="search-filter-row">
+              <label for="search-group-id">Filtrar por grupo</label>
+              <select id="search-group-id" name="search-group-id">
+                <option value="">Todos os grupos</option>
+                <option value="__none__">Sem grupo</option>
+              </select>
+              <span class="field-help">Mostra os links do grupo escolhido e de todos os seus subgrupos, em qualquer nível.</span>
+            </div>
+          </form>
+        </div>
+        <div class="status" id="list-status"></div>
+        <div id="copy-status" class="copy-status" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div class="cards" id="links-list"></div>
+      </article>
+    </section>
+
+    <footer class="app-footer" aria-label="Informações do BoltLink">
+      <div class="footer-group footer-product">
+        <span class="footer-copy">&copy; <span id="footer-year"></span></span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <button type="button" class="footer-version" id="updates-open" aria-haspopup="dialog" aria-controls="updates-drawer" aria-expanded="false" aria-label="Atualizações" title="Atualizações">
+          <span id="app-version">v?</span>
+          <svg class="footer-version-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="updates-indicator" id="updates-indicator" hidden aria-hidden="true"></span>
+        </button>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a href="/privacidade" rel="noopener">Privacidade</a>
+      </div>
+      <div class="footer-group footer-meta">
+        <span class="footer-author">Criado por: <a href="https://github.com/vitorgfaustino/boltlink" target="_blank" rel="noopener">Vitor Faustino</a></span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-timezone" id="footer-timezone" title="America/Sao_Paulo" data-timezone="America/Sao_Paulo" aria-label="Fuso horário: America/Sao_Paulo">São Paulo</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Secondary tools stay outside the main page flow. -->
+  <div class="trash-drawer-backdrop" id="trash-drawer-backdrop"></div>
+  <aside class="trash-drawer" id="trash-drawer" role="dialog" aria-modal="true" aria-labelledby="trash-drawer-title" aria-hidden="true" inert>
+    <header class="trash-drawer-header">
+      <div class="panel-heading-copy">
+        <h2 id="trash-drawer-title">Lixeira</h2>
+        <p class="trash-drawer-subtitle">Links excluídos permanecem recuperáveis enquanto estiverem na Lixeira.</p>
+      </div>
+      <button type="button" class="secondary compact trash-drawer-close" id="trash-drawer-close" aria-label="Fechar Lixeira">×</button>
+    </header>
+    <div class="trash-drawer-body" id="trash-panel">
+      <p id="trash-count">Links excluídos: —</p>
+      <p>Links na Lixeira não redirecionam e seus slugs continuam reservados. Restaure para recuperar a configuração ou exclua definitivamente para liberar o slug.</p>
+      <form id="trash-search-form" class="panel-action-row">
+        <label for="trash-search">Buscar na Lixeira por slug, destino ou tags</label>
+        <input id="trash-search" type="search" />
+        <button class="secondary compact" type="submit">Buscar</button>
+      </form>
+      <div class="panel-action-row">
+        <span id="trash-eligible">Itens antigos: —</span>
+        <button type="button" class="secondary compact" id="trash-purge-open">Limpar itens antigos</button>
+      </div>
+      <div id="trash-purge-preview" hidden>
+        <p id="trash-purge-copy"></p>
+        <div class="panel-action-row">
+          <button type="button" class="danger compact" id="trash-purge-confirm" disabled>Confirmar exclusão definitiva</button>
+          <button type="button" class="secondary compact" id="trash-purge-cancel">Cancelar</button>
+        </div>
+      </div>
+      <div id="trash-status" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div id="trash-list"></div>
+      <nav class="panel-action-row" aria-label="Páginas da Lixeira">
+        <button type="button" class="secondary compact" id="trash-previous" disabled>Anterior</button>
+        <span id="trash-page">Página 1</span>
+        <button type="button" class="secondary compact" id="trash-next" disabled>Próxima</button>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- Group management lives in an on-demand off-canvas drawer, outside <main>: the
+       editor stays reachable from the top of the interface however long the links
+       list grows, and it can never be covered by a card or cover one. -->
+  <div class="group-drawer-backdrop" id="group-drawer-backdrop"></div>
+  <aside
+    class="group-drawer"
+    id="group-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="group-drawer-title"
+    aria-hidden="true"
+    inert
+  >
+    <header class="group-drawer-header">
+      <div class="panel-heading-copy">
+        <h2 id="group-drawer-title">Grupos</h2>
+        <p class="group-drawer-subtitle">Organize seus links em grupos e subgrupos para facilitar a busca.</p>
+      </div>
+      <button type="button" class="secondary compact group-drawer-close" id="group-drawer-close" aria-label="Fechar painel de grupos">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="m6 6 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="group-drawer-body">
+      <div class="group-tabs" role="tablist" aria-label="Gerenciamento de grupos">
+        <button type="button" role="tab" class="group-tab" id="group-tab-tree" aria-controls="group-panel-tree" aria-selected="true">Grupos</button>
+        <button type="button" role="tab" class="group-tab" id="group-tab-create" aria-controls="group-panel-create" aria-selected="false" tabindex="-1">Criar</button>
+      </div>
+
+      <section class="group-panel" role="tabpanel" id="group-panel-tree" aria-labelledby="group-tab-tree">
+        <div class="group-toolbar">
+          <button type="button" class="secondary compact" id="group-expand-all" hidden>Expandir tudo</button>
+          <button type="button" class="secondary compact" id="group-collapse-all" hidden>Recolher tudo</button>
+          <button type="button" class="secondary compact" id="group-refresh">Recarregar grupos</button>
+        </div>
+
+        <!-- Move/rename belong to the group the operator picked in the tree, so the editor
+             names it and asks only for the missing value. It closes the tree block. -->
+        <div class="group-tree" id="group-tree"></div>
+
+        <div class="group-context-editor" id="group-context-editor" hidden>
+          <p class="group-context-heading">
+            <span class="group-context-name" id="group-context-name"></span>
+            <span class="group-context-path" id="group-context-path"></span>
+          </p>
+          <div class="group-context-field" id="group-context-move-field">
+            <label for="group-context-parent">Novo grupo pai</label>
+            <select id="group-context-parent"></select>
+          </div>
+          <div class="group-context-field" id="group-context-rename-field" hidden>
+            <label for="group-context-name-input">Novo nome</label>
+            <input id="group-context-name-input" type="text" maxlength="120" />
+          </div>
+          <div class="group-context-actions">
+            <button type="button" class="primary compact" id="group-context-confirm">Confirmar</button>
+            <button type="button" class="secondary compact" id="group-context-cancel">Cancelar</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="group-panel" role="tabpanel" id="group-panel-create" aria-labelledby="group-tab-create" hidden>
+        <fieldset class="group-form">
+          <legend>Criar grupo</legend>
+          <label for="group-create-name">Nome do grupo</label>
+          <input id="group-create-name" type="text" maxlength="120" placeholder="Ex.: Campanhas 2026" />
+          <label for="group-create-parent">Grupo pai (opcional)</label>
+          <select id="group-create-parent"></select>
+          <button type="button" class="secondary compact" id="group-create-button">Criar grupo</button>
+        </fieldset>
+      </section>
+
+      <div class="status" id="group-status" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </aside>
+
+  <!-- Portability shares one drawer; export status stays with its action. -->
+  <div class="import-drawer-backdrop" id="import-drawer-backdrop"></div>
+  <aside
+    class="import-drawer"
+    id="import-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="import-drawer-title"
+    aria-hidden="true"
+    inert
+  >
+    <header class="import-drawer-header">
+      <div class="panel-heading-copy">
+        <h2 id="import-drawer-title">Importar / Exportar configuração</h2>
+        <p class="import-drawer-subtitle">Importe links e grupos de uma exportação do BoltLink.</p>
+      </div>
+      <button type="button" class="secondary compact import-drawer-close" id="import-drawer-close" aria-label="Fechar painel de configuração">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="m6 6 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="import-drawer-body">
+      <section class="import-step" aria-labelledby="export-section-title">
+        <h3 class="import-step-title" id="export-section-title">Exportar configuração</h3>
+        <p>Baixe a configuração ativa desta instalação para um arquivo portátil.</p>
+        <button type="button" class="secondary compact" id="export-button">Exportar configuração</button>
+        <div class="status" id="export-status" role="status" aria-live="polite" aria-atomic="true"></div>
+      </section>
+      <section class="import-step" aria-labelledby="import-section-title">
+        <h3 class="import-step-title" id="import-section-title">Importar configuração</h3>
+        <label for="import-file">Selecionar arquivo</label>
+        <input id="import-file" type="file" accept="application/json,.json" />
+        <p class="field-help">Use um arquivo gerado por "Exportar configuração". Limite: 256 KiB.</p>
+        <p class="import-file-name" id="import-file-name"></p>
+      </section>
+
+      <section class="import-step" id="import-review" hidden>
+        <h3 class="import-step-title">Revisão</h3>
+        <!-- Counts come from the API preview and are written with textContent: a slug, a
+             group name or a tag from the file is never markup. -->
+        <dl class="import-summary" id="import-summary" hidden></dl>
+        <ul class="import-list import-warnings" id="import-warnings" hidden></ul>
+        <ul class="import-list import-conflicts" id="import-conflicts" hidden></ul>
+        <ul class="import-list import-blockers" id="import-blockers" hidden></ul>
+        <ul class="import-list import-errors" id="import-errors" hidden></ul>
+
+        <fieldset class="import-passwords" id="import-passwords" hidden>
+          <legend>Novas senhas necessárias</legend>
+          <p class="field-help">As senhas não fazem parte da exportação. Defina uma nova senha para cada link protegido. Elas são descartadas ao concluir a tentativa de importação ou fechar o painel.</p>
+          <div class="import-password-fields" id="import-password-fields"></div>
+        </fieldset>
+
+        <p class="import-plan" id="import-plan"></p>
+        <div class="import-actions">
+          <button type="button" class="primary compact" id="import-apply-button" disabled>Importar configuração</button>
+          <button type="button" class="secondary compact" id="import-reset-button">Escolher outro arquivo</button>
+          <button type="button" class="secondary compact" id="import-done-button" hidden>Concluir</button>
+        </div>
+      </section>
+
+      <div class="status" id="import-status" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </aside>
+
+  <div class="updates-drawer-backdrop" id="updates-drawer-backdrop"></div>
+  <aside
+    class="updates-drawer"
+    id="updates-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="updates-drawer-title"
+    aria-hidden="true"
+    inert
+  >
+    <header class="updates-drawer-header">
+      <div class="panel-heading-copy">
+        <h2 id="updates-drawer-title">Atualizações</h2>
+        <p class="updates-drawer-subtitle">Versão instalada e última release estável.</p>
+      </div>
+      <button type="button" class="secondary compact updates-drawer-close" id="updates-drawer-close" aria-label="Fechar atualizações">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="m6 6 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </header>
+    <div class="updates-drawer-body">
+      <dl class="updates-facts">
+        <div>
+          <dt>Versão instalada</dt>
+          <dd id="updates-installed">—</dd>
+        </div>
+        <div>
+          <dt>Última versão estável</dt>
+          <dd id="updates-latest">—</dd>
+        </div>
+      </dl>
+      <p class="updates-status" id="updates-status" role="status" aria-live="polite">Ainda não verificada.</p>
+      <div class="updates-actions">
+        <button type="button" class="secondary compact" id="updates-check">Verificar atualizações</button>
+        <a class="updates-link" id="updates-release" target="_blank" rel="noopener" hidden>Ver novidades</a>
+        <a class="updates-link" id="updates-howto" href="https://github.com/vitorgfaustino/boltlink/blob/main/docs/upgrading.md" target="_blank" rel="noopener">Como atualizar</a>
+      </div>
+      <p class="field-help">A atualização é realizada pelo operador. O BoltLink não altera seu repositório nem executa deploy automaticamente.</p>
+    </div>
+  </aside>
+
+  <!-- QR Code preview (published in 3.0.0; origin Phase 5, Gate 5.4). A small centered modal rather than
+       an off-canvas drawer: the content is one image and the short URL it encodes, so it
+       appears over the list under the same dialog rules — backdrop, focus trapped, Escape
+       closes — and can never be open together with a drawer. The image and the URL are
+       filled through textContent and attribute assignment only; nothing derived from a
+       link reaches an HTML sink here. -->
+  <div class="qr-dialog-backdrop" id="qr-dialog-backdrop"></div>
+  <div
+    class="qr-dialog"
+    id="qr-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qr-dialog-title"
+    aria-hidden="true"
+    inert
+  >
+    <header class="qr-dialog-header">
+      <div class="panel-heading-copy">
+        <h2 id="qr-dialog-title">QR Code</h2>
+        <p class="qr-dialog-subtitle" id="qr-dialog-slug"></p>
+      </div>
+      <button type="button" class="secondary compact qr-dialog-close" id="qr-dialog-close" aria-label="Fechar diálogo de QR Code">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="m6 6 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="qr-dialog-body">
+      <p class="qr-dialog-help">O QR Code aponta para o link curto e continua válido quando você troca o destino. Ao escanear, o visitante segue as mesmas regras de redirecionamento, senha e contagem de cliques do link.</p>
+      <div class="qr-preview">
+        <img id="qr-image" alt="" width="512" height="512" />
+      </div>
+      <p class="qr-url" id="qr-url"></p>
+      <div class="qr-actions">
+        <button type="button" class="primary" id="qr-download-png-button" disabled>Baixar PNG</button>
+        <button type="button" class="secondary" id="qr-download-svg-button" disabled>Baixar SVG</button>
+        <button type="button" class="secondary" id="qr-copy-button">Copiar link</button>
+      </div>
+      <div class="status" id="qr-status" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </div>
+
+  <script src="/ab-display.js"></script>
+  <script src="/smart-routing-ui.js"></script>
+  <script src="/expired-redirect-ui.js"></script>
+  <script src="/group-hierarchy-ui.js"></script>
+  <script src="/portability-ui.js"></script>
+  <script src="/portability-import-ui.js"></script>
+  <script src="/trash-ui.js"></script>
+  <script src="/utm-ui.js"></script>
+  <script src="/updates-ui.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

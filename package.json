@@ -1,0 +1,66 @@
+{
+  "name": "oneshot",
+  "version": "3.3.0",
+  "private": true,
+  "scripts": {
+    "setup": "npm run wrangler:init && npm run cf-typegen",
+    "setup:local": "npm run setup",
+    "wrangler": "node scripts/wrangler.mjs",
+    "wrangler:init": "node scripts/init-wrangler-local.mjs",
+    "db:migrations:apply": "node scripts/wrangler.mjs d1 migrations apply db_boltlink --remote",
+    "deploy:preflight": "node scripts/wrangler.mjs boltlink-preflight",
+    "upgrade:check": "node scripts/config-safety.mjs",
+    "deploy": "npm run db:migrations:apply && node scripts/wrangler.mjs deploy",
+    "dev": "node scripts/wrangler.mjs dev",
+    "start": "node scripts/wrangler.mjs dev",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "cf-typegen": "node scripts/wrangler.mjs types",
+    "dev-init": "node scripts/dev-env-init.mjs",
+    "dev-prepare": "node scripts/dev-prepare.mjs",
+    "dev-reset": "rm -rf .dev-env/db.sqlite3 && npm run dev-init",
+    "dev-test": "vitest run test/ --reporter=verbose",
+    "dev-validate-phase-1": "npm run test -- --testNamePattern 'Phase 1' --passWithNoTests",
+    "dev-validate-phase-2": "npm run test -- --testNamePattern 'Phase 2' --passWithNoTests",
+    "dev-validate-phase-3": "npm run test -- --testNamePattern 'Phase 3' --passWithNoTests",
+    "dev-validate-phase-4": "vitest run test/link-lifecycle-and-management.spec.ts test/expired-redirect-migration.spec.ts test/expired-redirect-admin.spec.ts test/index.spec.ts",
+    "dev-validate-phase-5": "vitest run test/group-hierarchy.spec.ts test/group-hierarchy-admin.spec.ts test/portability-export.spec.ts test/portability-export-admin.spec.ts test/portability-import.spec.ts test/portability-import-admin.spec.ts test/qrcode.spec.ts test/qrcode-admin.spec.ts"
+  },
+  "cloudflare": {
+    "bindings": {
+      "TEAM_DOMAIN": {
+        "description": "Cloudflare Access team domain. Use the HTTPS team URL from Zero Trust, for example `https://your-team.cloudflareaccess.com`."
+      },
+      "POLICY_AUD": {
+        "description": "Cloudflare Access AUD tag for the self-hosted application that protects `/admin`, `/admin.html`, `/api`, and `/api/*`."
+      },
+      "APP_TIMEZONE": {
+        "description": "Application timezone used to interpret scheduling fields (`Ativa em`/`Expira em`) when values are submitted without explicit timezone offset. Default: `America/Sao_Paulo`."
+      },
+      "ROOT_REDIRECT_URL": {
+        "description": "Opcional (Text, não Secret; optional, non-secret): URL para redirecionar a raiz `/`. Deixe vazio para manter a página inicial padrão do BoltLink (landing). Use uma URL absoluta http(s) válida: GET / responde 302 com Cache-Control: no-store, sem consultar D1. Disponível no setup inicial do Deploy to Cloudflare. Não afeta unknown slugs (404), /admin, /api, /health ou /privacidade. Também pode ser configurada no dashboard como Text."
+      },
+      "API_KEY": {
+        "description": "Optional secret for internal API automation only. Store it as a secret, not as a public `vars` value."
+      },
+      "PASSWORD_SESSION_SECRET": {
+        "description": "Required to create or update password-protected links and to serve them after upgrade. Without it, the API and admin refuse to add a password and legacy protected links fail closed with HTTP 503 (GET and POST). Generate a long random value, for example with `openssl rand -hex 32`. Store it as a Worker secret; `API_KEY` is not a fallback. For local development, use `.dev.vars`. For deployed Workers, use the Cloudflare dashboard or `wrangler secret put`."
+      },
+      "db_boltlink": {
+        "description": "D1 database used for links and aggregate click counters. The deploy flow can provision it automatically from the Wrangler config."
+      }
+    }
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.6.0",
+    "@types/node": "^25.6.0",
+    "typescript": "^5.5.2",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.158.0"
+  },
+  "dependencies": {
+    "hono": "^4.13.17",
+    "jose": "^6.2.3",
+    "qrcode": "^1.5.4"
+  }
+}
